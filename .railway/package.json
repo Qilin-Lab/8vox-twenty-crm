@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "Railway infrastructure-as-code SDK for railway.ts; kept out of the root Yarn workspace.",
+  "dependencies": {
+    "railway": "3.20.1"
+  }
+}
