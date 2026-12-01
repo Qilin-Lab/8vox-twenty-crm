@@ -327,3 +327,12 @@ LABEL org.opencontainers.image.source=https://github.com/twentyhq/twenty
 LABEL org.opencontainers.image.description="All-in-one Twenty image for local development and SDK usage. Includes PostgreSQL, Redis, ClickHouse, server, and worker."
 
 ENTRYPOINT ["/init"]
+
+
+# ===========================================================================
+# Qilin: Railway always builds the last stage (it can't pass --target),
+# so make the production `twenty` image (server + frontend) the last stage.
+# BuildKit skips the twenty-app-dev stages above since nothing depends on them.
+# ===========================================================================
+
+FROM twenty AS railway
