@@ -3,8 +3,6 @@ import { I18nProvider } from '@lingui/react';
 import { Container, Html } from 'react-email';
 
 import { BaseHead } from 'src/components/BaseHead';
-import { Footer } from 'src/components/Footer';
-import { Logo } from 'src/components/Logo';
 import { createI18nInstance } from 'src/utils/i18n.utils';
 import { type APP_LOCALES } from 'twenty-shared/translations';
 
@@ -21,11 +19,8 @@ export const BaseEmail = ({ children, width, locale }: BaseEmailProps) => {
     <I18nProvider i18n={i18nInstance}>
       <Html lang={locale}>
         <BaseHead i18n={i18nInstance} />
-        <Container width={width || 290}>
-          <Logo i18n={i18nInstance} />
-          {children}
-          <Footer i18n={i18nInstance} />
-        </Container>
+        {/* Qilin: Twenty logo/footer removed — off-domain branding and links hurt spam scoring */}
+        <Container width={width || 290}>{children}</Container>
       </Html>
     </I18nProvider>
   );

@@ -140,7 +140,7 @@ export class ApprovedAccessDomainService {
 
     await this.emailService.send({
       from: {
-        name: `${senderName.firstName} ${senderName.lastName} (via Twenty)`,
+        name: this.twentyConfigService.get('EMAIL_FROM_NAME'),
         address: this.twentyConfigService.get('EMAIL_FROM_ADDRESS'),
       },
       to,

@@ -397,15 +397,16 @@ export class WorkspaceInvitationService {
           plainText: true,
         });
 
-        const joinTeamMsg = msg`Join your team on Twenty`;
-        const i18n = this.i18nService.getI18nInstance(sender.locale);
-        const subject = i18n._(joinTeamMsg);
+        // Qilin: neutral sender name + plain subject. Microsoft Defender quarantined invites
+        // sent as "<Employee name> (via Twenty)" as impersonation; inviter goes in Reply-To.
+        const subject = `${senderName.firstName} invited you to ${workspaceName ?? 'Qilin CRM'}`;
 
         await this.emailService.send({
           from: {
-            name: `${senderName.firstName} ${senderName.lastName} (via Twenty)`,
+            name: this.twentyConfigService.get('EMAIL_FROM_NAME'),
             address: this.twentyConfigService.get('EMAIL_FROM_ADDRESS'),
           },
+          replyTo: sender.userEmail,
           to: invitation.value.email,
           subject,
           text,
