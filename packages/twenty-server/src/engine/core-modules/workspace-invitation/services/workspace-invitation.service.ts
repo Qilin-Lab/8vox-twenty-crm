@@ -399,7 +399,7 @@ export class WorkspaceInvitationService {
 
         // Qilin: neutral sender name + plain subject. Microsoft Defender quarantined invites
         // sent as "<Employee name> (via Twenty)" as impersonation; inviter goes in Reply-To.
-        const subject = `${senderName.firstName} invited you to ${workspaceName ?? 'Qilin CRM'}`;
+        const subject = `You're invited to join ${workspaceName ?? 'Qilin CRM'}`;
 
         await this.emailService.send({
           from: {
