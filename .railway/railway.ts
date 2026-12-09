@@ -24,25 +24,25 @@ export default defineRailway(() => {
   const twentyFiles = bucket("twenty-files", { region: "sin" });
 
   const twentyApp = {
-    source: github("Qilin-Lab/qilin-twenty-crm", { branch: "main", checkSuites: false }),
+    source: github("Qilin-Lab/8vox-twenty-crm", { branch: "main", checkSuites: false }),
     build: { buildEnvironment: "V3", builder: "DOCKERFILE", dockerfilePath: "packages/twenty-docker/twenty/Dockerfile" },
     replicas: { [REGION]: 1 },
   } as const;
 
   // Long healthcheck timeout: first boot runs all database migrations before the server listens.
-  const qilinTwentyCrm = service("qilin-twenty-crm", {
+  const twentyCrm = service("8vox-twenty-crm", {
     ...twentyApp,
     healthcheckPath: "/healthz",
     healthcheckTimeout: 600,
   });
 
-  const qilinTwentyWorker = service("qilin-twenty-worker", {
+  const twentyWorker = service("8vox-twenty-worker", {
     ...twentyApp,
     startCommand: "yarn worker:prod",
   });
 
-  return project("Qilin-Twenty", {
+  return project("8vox-twenty", {
     variables: { managed: false },
-    resources: [qilinTwentyCrm, qilinTwentyWorker, Postgres, Redis, postgresVolume, redisVolume, twentyFiles],
+    resources: [twentyCrm, twentyWorker, Postgres, Redis, postgresVolume, redisVolume, twentyFiles],
   });
 });
