@@ -15,6 +15,8 @@ export default defineRailway(() => {
       "/bin/sh -c \"rm -rf $RAILWAY_VOLUME_MOUNT_PATH/lost+found/ && exec docker-entrypoint.sh redis-server --requirepass $REDIS_PASSWORD --save 60 1 --dir $RAILWAY_VOLUME_MOUNT_PATH --maxmemory-policy noeviction\"",
   };
   Redis.networking = { privateNetworkEndpoint: "redis" };
+  // Pin the official image (as on Qilin): railwayapp/redis lacks docker-entrypoint.sh and its volume-permission handling.
+  Redis.source = { image: "redis:8.2" };
 
   const volumeDefaults = { alerts: { usage: { "100": {}, "80": {}, "95": {} } }, allowOnlineResize: true, region: REGION, sizeMB: 50000 };
   const postgresVolume = volume("postgres-volume", volumeDefaults);
