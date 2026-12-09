@@ -33,7 +33,7 @@ export default defineRailway(() => {
   const twentyCrm = service("8vox-twenty-crm", {
     ...twentyApp,
     healthcheckPath: "/healthz",
-    healthcheckTimeout: 600,
+    healthcheckTimeout: 1800,
   });
 
   const twentyWorker = service("8vox-twenty-worker", {
