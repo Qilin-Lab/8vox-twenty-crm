@@ -3,6 +3,9 @@ import { z } from 'zod';
 
 import { plainDateFilterValueSchema } from '@/utils/filter/utils/validation-schemas/filterValueScalarSchemas';
 
+// 8vox: optional "HH:mm" bounds narrow a date-time range within its start and end days.
+const timeOfDaySchema = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+
 // Both days are included, so a one-day range has the same start and end
 export const dateRangeFilterValueSchema = z
   .string()
@@ -22,6 +25,8 @@ export const dateRangeFilterValueSchema = z
     z.strictObject({
       start: plainDateFilterValueSchema,
       end: plainDateFilterValueSchema,
+      startTime: timeOfDaySchema.optional(),
+      endTime: timeOfDaySchema.optional(),
     }),
   )
   .refine(

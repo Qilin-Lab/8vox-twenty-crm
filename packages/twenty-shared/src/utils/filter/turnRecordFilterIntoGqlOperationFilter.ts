@@ -559,23 +559,33 @@ const buildDirectFieldGqlOperationFilter = ({
 
         const timeZone = filterValueDependencies.timeZone ?? 'UTC';
 
+        // 8vox: without times the range covers whole days; the end time includes its whole minute.
+        const rangeStart = isDefined(dateRange.startTime)
+          ? dateRange.start.toZonedDateTime({
+              timeZone,
+              plainTime: Temporal.PlainTime.from(dateRange.startTime),
+            })
+          : dateRange.start.toZonedDateTime(timeZone);
+
+        const rangeEndExclusive = isDefined(dateRange.endTime)
+          ? dateRange.end
+              .toZonedDateTime({
+                timeZone,
+                plainTime: Temporal.PlainTime.from(dateRange.endTime),
+              })
+              .add({ minutes: 1 })
+          : dateRange.end.add({ days: 1 }).toZonedDateTime(timeZone);
+
         return {
           and: [
             {
               [fieldMetadataItem.name]: {
-                gte: dateRange.start
-                  .toZonedDateTime(timeZone)
-                  .toInstant()
-                  .toString(),
+                gte: rangeStart.toInstant().toString(),
               } as DateTimeFilter,
             },
             {
               [fieldMetadataItem.name]: {
-                lt: dateRange.end
-                  .add({ days: 1 })
-                  .toZonedDateTime(timeZone)
-                  .toInstant()
-                  .toString(),
+                lt: rangeEndExclusive.toInstant().toString(),
               } as DateTimeFilter,
             },
           ],

@@ -24,5 +24,9 @@ export const getDateRangeFilterDisplayValue = ({
     formatZonedDateTimeDatePart(day.toZonedDateTime(timeZone), dateFormat),
   );
 
-  return `${startDisplayValue} – ${endDisplayValue}`;
+  // 8vox: show the optional time bounds of a date-time range.
+  const startTime = dateRange.data.startTime ? ` ${dateRange.data.startTime}` : '';
+  const endTime = dateRange.data.endTime ? ` ${dateRange.data.endTime}` : '';
+
+  return `${startDisplayValue}${startTime} – ${endDisplayValue}${endTime}`;
 };
