@@ -1,3 +1,4 @@
+import { ObjectFilterDropdownActorSelect } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownActorSelect';
 import { ObjectFilterDropdownDateRangeInput } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownDateRangeInput';
 import { ObjectFilterDropdownDateInput } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownDateInput';
 import { ObjectFilterDropdownNumberInput } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownNumberInput';
@@ -16,6 +17,8 @@ import { NUMBER_FILTER_TYPES } from '@/object-record/object-filter-dropdown/cons
 import { TEXT_FILTER_TYPES } from '@/object-record/object-filter-dropdown/constants/TextFilterTypes';
 import { filterValueFieldMetadataItemUsedInDropdownComponentSelector } from '@/object-record/object-filter-dropdown/states/filterValueFieldMetadataItemUsedInDropdownComponentSelector';
 import { selectedOperandInDropdownComponentState } from '@/object-record/object-filter-dropdown/states/selectedOperandInDropdownComponentState';
+import { subFieldNameUsedInDropdownComponentState } from '@/object-record/object-filter-dropdown/states/subFieldNameUsedInDropdownComponentState';
+import { isFilterOnActorWorkspaceMemberSubField } from '@/object-record/object-filter-dropdown/utils/isFilterOnActorWorkspaceMemberSubField';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { getFilterTypeFromFieldType, isDefined } from 'twenty-shared/utils';
@@ -35,6 +38,10 @@ export const ObjectFilterDropdownFilterInput = ({
 
   const selectedOperandInDropdown = useAtomComponentStateValue(
     selectedOperandInDropdownComponentState,
+  );
+
+  const subFieldNameUsedInDropdown = useAtomComponentStateValue(
+    subFieldNameUsedInDropdownComponentState,
   );
 
   const isOperandWithFilterValue =
@@ -128,9 +135,16 @@ export const ObjectFilterDropdownFilterInput = ({
           />
         </>
       )}
-      {filterType === 'ACTOR' && (
-        <ObjectFilterDropdownTextInput filterDropdownId={filterDropdownId} />
-      )}
+      {filterType === 'ACTOR' &&
+        (isFilterOnActorWorkspaceMemberSubField(subFieldNameUsedInDropdown) ? (
+          <>
+            <ObjectFilterDropdownSearchInput />
+            <DropdownMenuSeparator />
+            <ObjectFilterDropdownActorSelect dropdownId={filterDropdownId} />
+          </>
+        ) : (
+          <ObjectFilterDropdownTextInput filterDropdownId={filterDropdownId} />
+        ))}
       {filterType === 'ADDRESS' && (
         <ObjectFilterDropdownTextInput filterDropdownId={filterDropdownId} />
       )}

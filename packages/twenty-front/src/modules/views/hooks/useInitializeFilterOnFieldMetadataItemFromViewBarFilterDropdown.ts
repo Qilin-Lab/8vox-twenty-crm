@@ -6,6 +6,8 @@ import { objectFilterDropdownCurrentRecordFilterComponentState } from '@/object-
 import { objectFilterDropdownFilterIsSelectedComponentState } from '@/object-record/object-filter-dropdown/states/objectFilterDropdownFilterIsSelectedComponentState';
 import { objectFilterDropdownSearchInputComponentState } from '@/object-record/object-filter-dropdown/states/objectFilterDropdownSearchInputComponentState';
 import { selectedOperandInDropdownComponentState } from '@/object-record/object-filter-dropdown/states/selectedOperandInDropdownComponentState';
+import { subFieldNameUsedInDropdownComponentState } from '@/object-record/object-filter-dropdown/states/subFieldNameUsedInDropdownComponentState';
+import { type CompositeFieldSubFieldName } from '@/settings/data-model/types/CompositeFieldSubFieldName';
 import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
 import { findDuplicateRecordFilterInNonAdvancedRecordFilters } from '@/object-record/record-filter/utils/findDuplicateRecordFilterInNonAdvancedRecordFilters';
@@ -27,6 +29,11 @@ export const useInitializeFilterOnFieldMetadataItemFromViewBarFilterDropdown =
     const selectedOperandInDropdownCallbackState =
       useAtomComponentStateCallbackState(
         selectedOperandInDropdownComponentState,
+      );
+
+    const subFieldNameUsedInDropdownCallbackState =
+      useAtomComponentStateCallbackState(
+        subFieldNameUsedInDropdownComponentState,
       );
 
     const currentRecordFiltersCallbackState =
@@ -77,7 +84,15 @@ export const useInitializeFilterOnFieldMetadataItemFromViewBarFilterDropdown =
 
           const filterType = getFilterTypeFromFieldType(fieldMetadataItem.type);
 
-          if (filterType === 'RELATION' || filterType === 'SELECT') {
+          // Qilin: filter "Created by"-style actor fields by workspace member (dropdown) instead of free text.
+          const defaultSubFieldName: CompositeFieldSubFieldName | undefined =
+            filterType === 'ACTOR' ? 'workspaceMemberId' : undefined;
+
+          if (
+            filterType === 'RELATION' ||
+            filterType === 'SELECT' ||
+            filterType === 'ACTOR'
+          ) {
             pushFocusItemToFocusStack({
               focusId: filterDropdownId,
               component: {
@@ -96,6 +111,7 @@ export const useInitializeFilterOnFieldMetadataItemFromViewBarFilterDropdown =
 
           const defaultOperand = getRecordFilterOperands({
             filterType,
+            subFieldName: defaultSubFieldName,
           })[0];
 
           const duplicateFilterInCurrentRecordFilters =
@@ -118,8 +134,18 @@ export const useInitializeFilterOnFieldMetadataItemFromViewBarFilterDropdown =
               selectedOperandInDropdownCallbackState,
               duplicateFilterInCurrentRecordFilters.operand,
             );
+
+            store.set(
+              subFieldNameUsedInDropdownCallbackState,
+              duplicateFilterInCurrentRecordFilters.subFieldName,
+            );
           } else {
             store.set(selectedOperandInDropdownCallbackState, defaultOperand);
+
+            store.set(
+              subFieldNameUsedInDropdownCallbackState,
+              defaultSubFieldName,
+            );
 
             if (filterType === 'DATE' || filterType === 'DATE_TIME') {
               const { displayValue, value } = getInitialFilterValue(
@@ -156,6 +182,7 @@ export const useInitializeFilterOnFieldMetadataItemFromViewBarFilterDropdown =
           pushFocusItemToFocusStack,
           objectFilterDropdownCurrentRecordFilterCallbackState,
           selectedOperandInDropdownCallbackState,
+          subFieldNameUsedInDropdownCallbackState,
           upsertObjectFilterDropdownCurrentFilter,
           getInitialFilterValue,
         ],
