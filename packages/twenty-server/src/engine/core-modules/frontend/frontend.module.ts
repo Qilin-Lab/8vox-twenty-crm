@@ -6,7 +6,7 @@ import express, {
   type Response,
   type NextFunction,
 } from 'express';
-import { join } from 'path';
+import { join, relative, sep } from 'path';
 import { isDefined } from 'twenty-shared/utils';
 
 import { ClientConfigModule } from 'src/engine/core-modules/client-config/client-config.module';
@@ -35,7 +35,10 @@ export class FrontendModule implements OnModuleInit {
       return;
     }
 
-    const serveStatic = express.static(this.frontendService.frontPath, {
+    const frontPath = this.frontendService.frontPath;
+    const hashedAssetsPrefix = `assets${sep}`;
+
+    const serveStatic = express.static(frontPath, {
       index: false,
       redirect: false,
       setHeaders: (response, filePath) => {
@@ -48,6 +51,14 @@ export class FrontendModule implements OnModuleInit {
             `frame-ancestors 'none'; ${DOCUMENT_CONTENT_SECURITY_POLICY_DIRECTIVES}`,
           );
           response.setHeader('X-Frame-Options', 'DENY');
+        } else if (
+          relative(frontPath, filePath).startsWith(hashedAssetsPrefix)
+        ) {
+          // Content-hashed build output: cache forever instead of revalidating ~1k chunks per load
+          response.setHeader(
+            'Cache-Control',
+            'public, max-age=31536000, immutable',
+          );
         }
       },
     });
